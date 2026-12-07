@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    name: macOS universal (arm64 + x86_64)
+    name: macOS (universal, arm64, x86_64)
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -35,16 +35,21 @@ jobs:
         if: failure()
         run: tail -n 80 build/*/logs/*.log || true
 
-      - name: Проверка установки из архива
+      # x86_64-архив здесь не запустить: машина GitHub на Apple Silicon, без Rosetta.
+      - name: Проверка установки из архивов
         run: |
           set -euo pipefail
-          tmp="$(mktemp -d)"
-          tar xzf dist/mc-*-macos-universal.tar.gz -C "$tmp"
-          export HOME="$tmp/home"; mkdir -p "$HOME"
-          "$tmp"/mc-*-macos-universal/install.sh "$HOME/opt/mc"
-          TERM=xterm "$HOME/.local/bin/mc" --version | head -1
-          TERM=xterm "$HOME/.local/bin/mc" --datadir-info | grep -q "$HOME/opt/mc/share/mc/"
-          ! grep -rlI '__mc_reloc_prefix__' "$HOME/opt/mc"
+          ls dist/mc-*-macos-{universal,arm64,x86_64}.tar.gz
+          for arch in universal arm64; do
+            tmp="$(mktemp -d)"
+            tar xzf dist/mc-*-macos-$arch.tar.gz -C "$tmp"
+            export HOME="$tmp/home"; mkdir -p "$HOME"
+            "$tmp"/mc-*-macos-$arch/install.sh "$HOME/opt/mc"
+            TERM=xterm "$HOME/.local/bin/mc" --version | head -1
+            TERM=xterm "$HOME/.local/bin/mc" --datadir-info | grep -q "$HOME/opt/mc/share/mc/"
+            # «! grep» в цикле не остановил бы set -e, поэтому явная проверка.
+            if grep -rlI '__mc_reloc_prefix__' "$HOME/opt/mc"; then exit 1; fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:

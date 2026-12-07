@@ -11,7 +11,17 @@ it yourself with `./build.sh --universal` (needs only Xcode Command Line Tools).
 
 ## Установка готовой сборки
 
-1. Скачайте `mc-<версия>-macos-universal.tar.gz` со страницы **Releases** этого репозитория.
+1. Скачайте архив со страницы **Releases** этого репозитория. Подойдёт любой из трёх:
+
+   | Архив | Для какого Mac |
+   |---|---|
+   | `mc-<версия>-macos-universal.tar.gz` | любой: Apple Silicon и Intel |
+   | `mc-<версия>-macos-arm64.tar.gz` | только Apple Silicon (M1 и новее), архив меньше |
+   | `mc-<версия>-macos-x86_64.tar.gz` | только Intel, архив меньше |
+
+   Какой у вас процессор, покажет команда `uname -m`: `arm64` — Apple Silicon, `x86_64` — Intel.
+   Если сомневаетесь, берите universal. Ниже в примере universal; для другого архива замените
+   `universal` в имени.
 2. В терминале:
 
    ```bash
@@ -43,14 +53,14 @@ cd mc-macos
 ./build.sh --universal
 ```
 
-Через 5–10 минут в `dist/` появится `mc-<версия>-macos-universal.tar.gz`: тот же архив, что в
-Releases. Другие режимы:
+Через 5–10 минут в `dist/` появятся те же три архива, что в Releases: universal, arm64 и
+x86_64. Другие режимы:
 
 | Команда | Что получится |
 |---|---|
 | `./build.sh` | пакет только под архитектуру этого Mac (быстрее вдвое) |
 | `./build.sh --arch x86_64` | пакет под Intel, собранный на Apple Silicon (или наоборот) |
-| `./build.sh --universal` | пакет для любого Mac: arm64 и x86_64 в одном бинарнике |
+| `./build.sh --universal` | пакет для любого Mac (arm64 и x86_64 в одном бинарнике) и отдельные пакеты под каждую архитектуру |
 | `./build.sh --prefix ~/opt/mc` | сразу установить mc в папку, без архива |
 | `./build.sh --prefix ~/opt/mc --no-patch` | то же, из исходников mc без единой правки |
 | `./build.sh --clean` | удалить `build/` со скачанным и промежуточными файлами |

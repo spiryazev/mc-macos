@@ -17,7 +17,8 @@
 # Прочие опции:
 #   --arch A     собрать под arm64 или x86_64 (по умолчанию — под этот Mac);
 #                под чужую архитектуру собирается кросс-компиляцией, Rosetta не нужна
-#   --universal  собрать arm64 и x86_64 и склеить в один бинарник для любого Mac
+#   --universal  собрать arm64 и x86_64 и склеить в один бинарник для любого Mac;
+#                заодно в dist/ кладутся отдельные архивы под arm64 и под x86_64
 #   --jobs N     число параллельных задач make/ninja (по умолчанию — число ядер)
 #   --clean      удалить build/ (скачанное, промежуточные файлы) и выйти
 #   -h, --help   эта справка
@@ -335,7 +336,11 @@ EOF
 
 package() {
     local name="mc-$MC_VERSION-macos-$ARCH" pkg arch_label="$ARCH"
-    [ "$ARCH" = universal ] && arch_label="arm64 + x86_64 (любой Mac: Apple Silicon и Intel)"
+    case "$ARCH" in
+        universal) arch_label="arm64 + x86_64 (любой Mac: Apple Silicon и Intel)" ;;
+        arm64)     arch_label="arm64 (только Mac на Apple Silicon: M1 и новее)" ;;
+        x86_64)    arch_label="x86_64 (только Mac на Intel)" ;;
+    esac
     pkg="$DIST/$name"
     step "Упаковываю $name.tar.gz"
     rm -rf "$pkg" "$pkg.tar.gz"
@@ -429,6 +434,8 @@ main() {
         for ARCH in arm64 x86_64; do
             build_one
             check_binary "$STAGE$PLACEHOLDER/bin/mc" "$ARCH"
+            # Заодно отдельный архив под эту архитектуру: он вдвое меньше универсального.
+            package
         done
         make_universal
         check_binary "$STAGE$PLACEHOLDER/bin/mc" "x86_64 arm64"
