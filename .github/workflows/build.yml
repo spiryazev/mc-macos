@@ -1,0 +1,62 @@
+# Сборка пакетов mc для macOS.
+# Запускается вручную (Actions → build → Run workflow), на каждый push в main и на тег v*.
+# Для тега собранные архивы прикладываются к GitHub Release.
+
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write   # нужно только для загрузки архивов в Release на теге
+
+jobs:
+  build:
+    name: macOS universal (arm64 + x86_64)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Кэш скачанных исходников
+        uses: actions/cache@v4
+        with:
+          path: build/downloads
+          key: sources-${{ hashFiles('versions.sh') }}
+
+      - name: Сборка
+        run: ./build.sh --universal
+
+      - name: Логи при ошибке
+        if: failure()
+        run: tail -n 80 build/*/logs/*.log || true
+
+      - name: Проверка установки из архива
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          tar xzf dist/mc-*-macos-universal.tar.gz -C "$tmp"
+          export HOME="$tmp/home"; mkdir -p "$HOME"
+          "$tmp"/mc-*-macos-universal/install.sh "$HOME/opt/mc"
+          TERM=xterm "$HOME/.local/bin/mc" --version | head -1
+          TERM=xterm "$HOME/.local/bin/mc" --datadir-info | grep -q "$HOME/opt/mc/share/mc/"
+          ! grep -rlI '__mc_reloc_prefix__' "$HOME/opt/mc"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mc-macos-universal
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+
+      - name: Публикация в Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.sha256

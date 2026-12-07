@@ -1,0 +1,164 @@
+diff -ruN a/lib/util.c b/lib/util.c
+--- a/lib/util.c	2026-12-07 10:10:37
++++ b/lib/util.c	2026-12-07 10:10:37
+@@ -1565,3 +1565,75 @@
+ }
+ 
+ /* --------------------------------------------------------------------------------------------- */
++
++/* --------------------------------------------------------------------------------------------- */
++/* Переносимая сборка (macOS).
++ * Пути вида SYSCONFDIR/DATADIR/LIBEXECDIR/LOCALEDIR вшиваются при сборке с префиксом
++ * MC_RELOC_PREFIX. Здесь этот префикс заменяется на фактический каталог установки:
++ * каталог исполняемого файла (с раскрытыми симлинками), поднятый на уровень выше bin/.
++ * Если MC_RELOC_PREFIX не задан или путь к бинарнику не определить, путь возвращается как есть. */
++
++#ifdef __APPLE__
++#include <mach-o/dyld.h>
++#endif
++
++static char *
++mc_reloc_get_prefix (void)
++{
++    static char *prefix = NULL;
++    static gboolean done = FALSE;
++
++    if (!done)
++    {
++        done = TRUE;
++#ifdef __APPLE__
++        {
++            char buf[PATH_MAX];
++            char real[PATH_MAX];
++            uint32_t size = sizeof (buf);
++
++            if (_NSGetExecutablePath (buf, &size) == 0 && realpath (buf, real) != NULL)
++            {
++                char *bindir = g_path_get_dirname (real);
++
++                prefix = g_path_get_dirname (bindir);
++                g_free (bindir);
++            }
++        }
++#endif
++    }
++
++    return prefix;
++}
++
++const char *
++mc_reloc_path (const char *compiled_path)
++{
++#ifdef MC_RELOC_PREFIX
++    static GHashTable *cache = NULL;
++    const size_t plen = strlen (MC_RELOC_PREFIX);
++    const char *prefix;
++    char *result;
++
++    if (compiled_path == NULL || strncmp (compiled_path, MC_RELOC_PREFIX, plen) != 0)
++        return compiled_path;
++
++    prefix = mc_reloc_get_prefix ();
++    if (prefix == NULL)
++        return compiled_path;
++
++    if (cache == NULL)
++        cache = g_hash_table_new_full (g_str_hash, g_str_equal, NULL, g_free);
++
++    result = g_hash_table_lookup (cache, compiled_path);
++    if (result == NULL)
++    {
++        result = g_strconcat (prefix, compiled_path + plen, (char *) NULL);
++        g_hash_table_insert (cache, (gpointer) compiled_path, result);
++    }
++
++    return result;
++#else
++    return compiled_path;
++#endif
++}
+diff -ruN a/lib/util.h b/lib/util.h
+--- a/lib/util.h	2026-12-07 10:10:37
++++ b/lib/util.h	2026-12-07 10:10:37
+@@ -268,6 +268,10 @@
+ 
+ const char *mc_get_profile_root (void);
+ 
++/* Переносимая сборка: заменяет вшитый при сборке префикс на каталог,
++   вычисленный от расположения исполняемого файла (bin/..). */
++const char *mc_reloc_path (const char *compiled_path);
++
+ /* *INDENT-OFF* */
+ void mc_propagate_error (GError ** dest, int code, const char *format, ...) G_GNUC_PRINTF (3, 4);
+ void mc_replace_error (GError ** dest, int code, const char *format, ...) G_GNUC_PRINTF (3, 4);
+diff -ruN a/src/main.c b/src/main.c
+--- a/src/main.c	2026-12-07 10:10:37
++++ b/src/main.c	2026-12-07 10:10:37
+@@ -143,9 +143,9 @@
+     if (datadir_env != NULL)
+         mc_global.sysconfig_dir = g_strdup (datadir_env);
+     else
+-        mc_global.sysconfig_dir = g_strdup (SYSCONFDIR);
++        mc_global.sysconfig_dir = g_strdup (mc_reloc_path (SYSCONFDIR));
+ 
+-    mc_global.share_data_dir = g_strdup (DATADIR);
++    mc_global.share_data_dir = g_strdup (mc_reloc_path (DATADIR));
+ }
+ 
+ /* --------------------------------------------------------------------------------------------- */
+@@ -266,7 +266,7 @@
+ #ifdef HAVE_SETLOCALE
+     (void) setlocale (LC_ALL, "");
+ #endif
+-    (void) bindtextdomain (PACKAGE, LOCALEDIR);
++    (void) bindtextdomain (PACKAGE, mc_reloc_path (LOCALEDIR));
+     (void) textdomain (PACKAGE);
+ 
+     /* do this before args parsing */
+diff -ruN a/src/textconf.c b/src/textconf.c
+--- a/src/textconf.c	2026-12-07 10:10:37
++++ b/src/textconf.c	2026-12-07 10:10:37
+@@ -218,15 +218,15 @@
+     PRINTF_SECTION (_("Config directory:"), mc_global.sysconfig_dir);
+     PRINTF_SECTION (_("Data directory:"), mc_global.share_data_dir);
+ 
+-    PRINTF_SECTION (_("File extension handlers:"), EXTHELPERSDIR);
++    PRINTF_SECTION (_("File extension handlers:"), mc_reloc_path (EXTHELPERSDIR));
+ 
+ #if defined ENABLE_VFS_EXTFS || defined ENABLE_VFS_SHELL
+-    PRINTF_SECTION (_("VFS plugins and scripts:"), LIBEXECDIR);
++    PRINTF_SECTION (_("VFS plugins and scripts:"), mc_reloc_path (LIBEXECDIR));
+ #ifdef ENABLE_VFS_EXTFS
+-    PRINTF2 ("extfs.d:", LIBEXECDIR, MC_EXTFS_DIR PATH_SEP_STR);
++    PRINTF2 ("extfs.d:", mc_reloc_path (LIBEXECDIR), MC_EXTFS_DIR PATH_SEP_STR);
+ #endif
+ #ifdef ENABLE_VFS_SHELL
+-    PRINTF2 ("shell:", LIBEXECDIR, VFS_SHELL_PREFIX PATH_SEP_STR);
++    PRINTF2 ("shell:", mc_reloc_path (LIBEXECDIR), VFS_SHELL_PREFIX PATH_SEP_STR);
+ #endif
+ #endif /* ENABLE_VFS_EXTFS || defiined ENABLE_VFS_SHELL */
+     (void) puts ("");
+diff -ruN a/src/vfs/extfs/extfs.c b/src/vfs/extfs/extfs.c
+--- a/src/vfs/extfs/extfs.c	2026-12-07 10:10:37
++++ b/src/vfs/extfs/extfs.c	2026-12-07 10:10:37
+@@ -1656,7 +1656,7 @@
+     /* 1st: scan user directory */
+     d1 = extfs_get_plugins (mc_config_get_data_path (), TRUE);  /* silent about user dir */
+     /* 2nd: scan system dir */
+-    d2 = extfs_get_plugins (LIBEXECDIR, d1);
++    d2 = extfs_get_plugins (mc_reloc_path (LIBEXECDIR), d1);
+ 
+     return (d1 || d2 ? 1 : 0);
+ }
+diff -ruN a/src/vfs/shell/shell.c b/src/vfs/shell/shell.c
+--- a/src/vfs/shell/shell.c	2026-12-07 10:10:37
++++ b/src/vfs/shell/shell.c	2026-12-07 10:10:37
+@@ -211,7 +211,7 @@
+     if (scr_content == NULL)
+     {
+         scr_filename =
+-            g_build_path (PATH_SEP_STR, LIBEXECDIR, VFS_SHELL_PREFIX, script_name, (char *) NULL);
++            g_build_path (PATH_SEP_STR, mc_reloc_path (LIBEXECDIR), VFS_SHELL_PREFIX, script_name, (char *) NULL);
+         g_file_get_contents (scr_filename, &scr_content, &scr_len, NULL);
+         g_free (scr_filename);
+     }
