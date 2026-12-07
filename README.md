@@ -5,13 +5,15 @@
 Homebrew, MacPorts и права администратора не нужны. Работает на любом Mac с macOS 13 и новее,
 и на Apple Silicon, и на Intel.
 
-*English: a self-contained build of Midnight Commander for macOS (universal arm64 + x86_64,
-macOS 13+), no Homebrew required. Download a release archive and run `./install.sh`, or build
-it yourself with `./build.sh --universal` (needs only Xcode Command Line Tools).*
+**Русский** | [English](README.en.md)
+
+**Скачать:** [последний релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
+[mc 4.8.33 (v4.8.33-2)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-2)
 
 ## Установка готовой сборки
 
-1. Скачайте архив со страницы **Releases** этого репозитория. Подойдёт любой из трёх:
+1. Скачайте архив со страницы [последнего релиза](https://github.com/spiryazev/mc-macos/releases/latest).
+   Подойдёт любой из трёх:
 
    | Архив | Для какого Mac |
    |---|---|
@@ -22,9 +24,10 @@ it yourself with `./build.sh --universal` (needs only Xcode Command Line Tools).
    Какой у вас процессор, покажет команда `uname -m`: `arm64` — Apple Silicon, `x86_64` — Intel.
    Если сомневаетесь, берите universal. Ниже в примере universal; для другого архива замените
    `universal` в имени.
-2. В терминале:
+2. В терминале (`curl` скачивает тот же архив без браузера):
 
    ```bash
+   curl -LO https://github.com/spiryazev/mc-macos/releases/download/v4.8.33-2/mc-4.8.33-macos-universal.tar.gz
    tar xzf mc-4.8.33-macos-universal.tar.gz
    cd mc-4.8.33-macos-universal
    ./install.sh
@@ -48,13 +51,14 @@ it yourself with `./build.sh --universal` (needs only Xcode Command Line Tools).
 Всё остальное скрипт скачает сам.
 
 ```bash
-git clone <ссылка на этот репозиторий> mc-macos
+git clone https://github.com/spiryazev/mc-macos.git
 cd mc-macos
 ./build.sh --universal
 ```
 
-Через 5–10 минут в `dist/` появятся те же три архива, что в Releases: universal, arm64 и
-x86_64. Другие режимы:
+Через 5–10 минут в `dist/` появятся те же три архива, что в
+[Releases](https://github.com/spiryazev/mc-macos/releases): universal, arm64 и x86_64.
+Другие режимы:
 
 | Команда | Что получится |
 |---|---|
@@ -124,5 +128,6 @@ Terminal.app и iTerm2.
 Их тексты лежат в архиве в `share/doc/mc-macos/licenses/`. Этот репозиторий с `build.sh`
 позволяет пересобрать mc с изменёнными версиями библиотек, как требует LGPL.
 
-Проект не связан с авторами Midnight Commander. Ошибки этой сборки присылайте сюда, в Issues,
-а ошибки самого mc — [в его трекер](https://github.com/MidnightCommander/mc/issues).
+Проект не связан с авторами Midnight Commander. Ошибки этой сборки присылайте сюда, в
+[Issues](https://github.com/spiryazev/mc-macos/issues), а ошибки самого mc —
+[в его трекер](https://github.com/MidnightCommander/mc/issues).
