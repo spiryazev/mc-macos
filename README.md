@@ -8,7 +8,7 @@ no Homebrew, no MacPorts, no admin rights. Runs on any Mac with macOS 13 or late
 Apple Silicon and Intel.
 
 **Download:** [latest release](https://github.com/spiryazev/mc-macos/releases/latest) ·
-[mc 4.8.33 (v4.8.33-3)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-3)
+[mc 4.8.33 (v4.8.33-4)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-4)
 
 ## Installing a prebuilt release
 

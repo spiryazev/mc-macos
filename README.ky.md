@@ -15,7 +15,7 @@
 Silicon'до да, Intel'де да.
 
 **Жүктөп алуу:** [акыркы релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
-[mc 4.8.33 (v4.8.33-3)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-3)
+[mc 4.8.33 (v4.8.33-4)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-4)
 
 ## Даяр версияны орнотуу
 

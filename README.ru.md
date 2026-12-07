@@ -8,7 +8,7 @@ Homebrew, MacPorts и права администратора не нужны. �
 и на Apple Silicon, и на Intel.
 
 **Скачать:** [последний релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
-[mc 4.8.33 (v4.8.33-3)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-3)
+[mc 4.8.33 (v4.8.33-4)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-4)
 
 ## Установка готовой сборки
 
