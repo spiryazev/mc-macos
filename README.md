@@ -1,30 +1,30 @@
-# Midnight Commander для macOS без Homebrew
+**English** | [Русский](README.ru.md) | [Кыргызча](README.ky.md)
 
-Сборка [Midnight Commander](https://midnight-commander.org) (mc) для macOS из официальных
-исходников. Готовый mc — один файл, который зависит только от системных библиотек macOS:
-Homebrew, MacPorts и права администратора не нужны. Работает на любом Mac с macOS 13 и новее,
-и на Apple Silicon, и на Intel.
+# Midnight Commander for macOS without Homebrew
 
-**Русский** | [English](README.en.md)
+A build of [Midnight Commander](https://midnight-commander.org) (mc) for macOS from the official
+sources. The resulting mc is a single file that depends only on macOS system libraries:
+no Homebrew, no MacPorts, no admin rights. Runs on any Mac with macOS 13 or later, both
+Apple Silicon and Intel.
 
-**Скачать:** [последний релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
+**Download:** [latest release](https://github.com/spiryazev/mc-macos/releases/latest) ·
 [mc 4.8.33 (v4.8.33-2)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-2)
 
-## Установка готовой сборки
+## Installing a prebuilt release
 
-1. Скачайте архив со страницы [последнего релиза](https://github.com/spiryazev/mc-macos/releases/latest).
-   Подойдёт любой из трёх:
+1. Download an archive from the [latest release](https://github.com/spiryazev/mc-macos/releases/latest).
+   Pick any of the three:
 
-   | Архив | Для какого Mac |
+   | Archive | Which Mac |
    |---|---|
-   | `mc-<версия>-macos-universal.tar.gz` | любой: Apple Silicon и Intel |
-   | `mc-<версия>-macos-arm64.tar.gz` | только Apple Silicon (M1 и новее), архив меньше |
-   | `mc-<версия>-macos-x86_64.tar.gz` | только Intel, архив меньше |
+   | `mc-<version>-macos-universal.tar.gz` | any: Apple Silicon and Intel |
+   | `mc-<version>-macos-arm64.tar.gz` | Apple Silicon only (M1 and later), smaller |
+   | `mc-<version>-macos-x86_64.tar.gz` | Intel only, smaller |
 
-   Какой у вас процессор, покажет команда `uname -m`: `arm64` — Apple Silicon, `x86_64` — Intel.
-   Если сомневаетесь, берите universal. Ниже в примере universal; для другого архива замените
-   `universal` в имени.
-2. В терминале (`curl` скачивает тот же архив без браузера):
+   `uname -m` tells you which processor you have: `arm64` is Apple Silicon, `x86_64` is Intel.
+   If unsure, take universal. The example below uses universal; for another archive, replace
+   `universal` in the name.
+2. In Terminal (`curl` fetches the same archive without a browser):
 
    ```bash
    curl -LO https://github.com/spiryazev/mc-macos/releases/download/v4.8.33-2/mc-4.8.33-macos-universal.tar.gz
@@ -33,22 +33,22 @@ Homebrew, MacPorts и права администратора не нужны. �
    ./install.sh
    ```
 
-3. Откройте новое окно терминала и наберите `mc`.
+3. Open a new Terminal window and type `mc`.
 
-Установщик кладёт mc в `~/.local/opt/mc` (другая папка: `./install.sh /путь`), создаёт ссылки
-`mc`, `mcedit`, `mcview`, `mcdiff` в `~/.local/bin` и добавляет в `~/.bash_profile` (и в `~/.zshrc`,
-если он есть) этот каталог в `PATH` и алиас `mc`. С алиасом после выхода из mc терминал
-остаётся в каталоге, который был открыт в mc. Чтобы профили не трогать:
-`MC_NO_PROFILE=1 ./install.sh`. Удаление: `./uninstall.sh`.
+The installer puts mc into `~/.local/opt/mc` (another folder: `./install.sh /path`), creates
+`mc`, `mcedit`, `mcview`, `mcdiff` links in `~/.local/bin`, and adds that directory to `PATH`
+plus an `mc` alias to `~/.bash_profile` (and to `~/.zshrc`, if it exists). With the alias, when
+you quit mc the shell stays in the directory that was open in mc. To leave your profiles
+untouched: `MC_NO_PROFILE=1 ./install.sh`. To uninstall: `./uninstall.sh`.
 
-Ещё установщик создаёт `~/.local/share/mc/bashrc`. Его читает только встроенная оболочка mc
-(Ctrl+O), чтобы в ней был обычный prompt macOS, а не `bash-3.2$`. Ваш `~/.bashrc` не меняется,
-а если он есть, подключается из этого файла.
+The installer also creates `~/.local/share/mc/bashrc`. Only mc's built-in shell (Ctrl+O) reads
+it, so that you get the usual macOS prompt there instead of `bash-3.2$`. Your own `~/.bashrc`
+is not modified; if it exists, it is sourced from this file.
 
-## Сборка своими руками
+## Building it yourself
 
-Нужны только **Xcode Command Line Tools** (`xcode-select --install`): компилятор, make, Python 3.
-Всё остальное скрипт скачает сам.
+All you need is **Xcode Command Line Tools** (`xcode-select --install`): compiler, make,
+Python 3. The script downloads everything else.
 
 ```bash
 git clone https://github.com/spiryazev/mc-macos.git
@@ -56,78 +56,79 @@ cd mc-macos
 ./build.sh --universal
 ```
 
-Через 5–10 минут в `dist/` появятся те же три архива, что в
-[Releases](https://github.com/spiryazev/mc-macos/releases): universal, arm64 и x86_64.
-Другие режимы:
+In 5–10 minutes `dist/` will contain the same three archives as
+[Releases](https://github.com/spiryazev/mc-macos/releases): universal, arm64 and x86_64.
+Other modes:
 
-| Команда | Что получится |
+| Command | Result |
 |---|---|
-| `./build.sh` | пакет только под архитектуру этого Mac (быстрее вдвое) |
-| `./build.sh --arch x86_64` | пакет под Intel, собранный на Apple Silicon (или наоборот) |
-| `./build.sh --universal` | пакет для любого Mac (arm64 и x86_64 в одном бинарнике) и отдельные пакеты под каждую архитектуру |
-| `./build.sh --prefix ~/opt/mc` | сразу установить mc в папку, без архива |
-| `./build.sh --prefix ~/opt/mc --no-patch` | то же, из исходников mc без единой правки |
-| `./build.sh --clean` | удалить `build/` со скачанным и промежуточными файлами |
+| `./build.sh` | a package for this Mac's architecture only (twice as fast) |
+| `./build.sh --arch x86_64` | an Intel package built on Apple Silicon (or vice versa) |
+| `./build.sh --universal` | a package for any Mac (arm64 and x86_64 in one binary) plus separate per-architecture packages |
+| `./build.sh --prefix ~/opt/mc` | install mc straight into a folder, no archive |
+| `./build.sh --prefix ~/opt/mc --no-patch` | the same, from unmodified mc sources |
+| `./build.sh --clean` | remove `build/` with downloads and intermediate files |
 
-Минимальную версию macOS задаёт `MACOSX_DEPLOYMENT_TARGET` (по умолчанию `13.0`).
+The minimum macOS version is set by `MACOSX_DEPLOYMENT_TARGET` (default `13.0`).
 
-### Что делает build.sh
+### What build.sh does
 
-1. Скачивает исходники из официальных источников и проверяет каждый архив по SHA256 из
-   [versions.sh](versions.sh). Если сумма не совпала, сборка останавливается.
-2. Ставит meson и ninja во временное окружение Python внутри `build/`. В систему ничего не ставится.
-3. Собирает статически: **slang** (экран терминала), **glib** (вместе с pcre2 и libffi, их
-   подтягивает meson), **libintl** из gettext (переводы интерфейса) и **pkgconf** (нужен только
-   во время сборки).
-4. Собирает **mc**, проверяет, что бинарник ссылается только на системные библиотеки и
-   подписан, и упаковывает его вместе с установщиком и лицензиями.
+1. Downloads sources from the official locations and verifies each archive against the SHA256
+   in [versions.sh](versions.sh). On mismatch the build stops.
+2. Installs meson and ninja into a temporary Python environment inside `build/`. Nothing is
+   installed system-wide.
+3. Builds statically: **slang** (terminal screen), **glib** (with pcre2 and libffi, pulled in by
+   meson), **libintl** from gettext (interface translations) and **pkgconf** (build time only).
+4. Builds **mc**, checks that the binary links only to system libraries and is signed, and
+   packages it together with the installer and licenses.
 
-Под вторую архитектуру скрипт собирает кросс-компиляцией, поэтому Rosetta не нужна.
-Логи каждого шага лежат в `build/<архитектура>/logs/`.
+The other architecture is cross-compiled, so Rosetta is not needed. Per-step logs are in
+`build/<architecture>/logs/`.
 
-### Нужно ли что-то править в исходниках mc
+### Do mc sources need any changes?
 
-Чтобы собрать mc, нет: `./build.sh --prefix … --no-patch` собирает его без единой правки.
-Вся сложность в зависимостях (glib, slang), которых на macOS без Homebrew нет.
+Not to build mc: `./build.sh --prefix … --no-patch` builds it without a single change.
+The hard part is the dependencies (glib, slang), which macOS lacks without Homebrew.
 
-Для переносимого архива накладывается небольшой патч
-[patches/mc-4.8.33-relocatable.patch](patches/mc-4.8.33-relocatable.patch). Обычный mc запоминает
-папку установки при сборке и ищет свои файлы (настройки, переводы, скрипты для архивов)
-только там. С патчем он вычисляет эту папку при запуске от расположения своего бинарника
-(`bin/..`), поэтому архив можно поставить в любое место на любом Mac. Патч меняет шесть
-мест, где mc берёт эти пути, и добавляет функцию `mc_reloc_path()`. Без макроса
-`MC_RELOC_PREFIX` при сборке mc ведёт себя как оригинальный.
+For the relocatable archive a small patch is applied:
+[patches/mc-4.8.33-relocatable.patch](patches/mc-4.8.33-relocatable.patch). Stock mc remembers
+its install folder at build time and looks for its files (settings, translations, archive
+scripts) only there. With the patch it computes that folder at startup from the location of
+its binary (`bin/..`), so the archive can be installed anywhere on any Mac. The patch changes
+the six places where mc gets these paths and adds a `mc_reloc_path()` function. Built without
+the `MC_RELOC_PREFIX` macro, mc behaves exactly like the original.
 
-### Обновление версий
+### Updating versions
 
-Поменяйте версию, ссылку и `SHA256` в [versions.sh](versions.sh). Сумму можно посчитать
-командой `shasum -a 256 <архив>`. Для новой версии mc проверьте, что патч накладывается
-(`patch -p1 --dry-run`), и переименуйте его под новую версию.
+Change the version, URL and `SHA256` in [versions.sh](versions.sh). Compute the checksum with
+`shasum -a 256 <archive>`. For a new mc version, check that the patch still applies
+(`patch -p1 --dry-run`) and rename it for the new version.
 
-## Что включено в сборку
+## What's included
 
-Русский и ещё около 50 переводов интерфейса, встроенная оболочка (Ctrl+O), редактор,
-просмотрщик, сравнение файлов, вход в архивы (tar, cpio и другие через extfs), FTP, доступ к
-другим машинам через `sh://`.
+About 50 interface translations, the built-in shell (Ctrl+O), editor, viewer, file
+comparison, browsing archives (tar, cpio and others via extfs), FTP, access to other machines
+via `sh://`.
 
-Не включено: SFTP (нужна libssh2) и X11. Мышь работает в режиме xterm, этого хватает для
-Terminal.app и iTerm2.
+Not included: SFTP (needs libssh2) and X11. The mouse works in xterm mode, which is enough for
+Terminal.app and iTerm2.
 
-## Советы
+## Tips
 
-- Если F-клавиши в Terminal.app заняты системой, нажимайте их с Fn или включите в настройках
-  клавиатуры «Использовать F1, F2 и т. д. как стандартные функциональные клавиши». Ещё
-  вариант: Esc, затем цифра (Esc 0 = F10).
-- Если браузер пометил скачанный архив карантином, `install.sh` снимает метку сам.
+- If Terminal.app's F-keys are taken by the system, press them with Fn, or enable "Use F1, F2,
+  etc. keys as standard function keys" in the keyboard settings. Another option: Esc, then a
+  digit (Esc 0 = F10).
+- If your browser put the downloaded archive in quarantine, `install.sh` removes the flag itself.
 
-## Лицензии
+## Licenses
 
-Скрипты этого репозитория (`build.sh`, `packaging/`, патч) распространяются под GPL-3.0-or-later,
-как и сам mc (см. [LICENSE](LICENSE)). В готовый бинарник статически вшиты библиотеки со
-своими лицензиями: slang (GPL-2.0+), glib и libintl (LGPL-2.1+), pcre2 (BSD), libffi (MIT).
-Их тексты лежат в архиве в `share/doc/mc-macos/licenses/`. Этот репозиторий с `build.sh`
-позволяет пересобрать mc с изменёнными версиями библиотек, как требует LGPL.
+The scripts in this repository (`build.sh`, `packaging/`, the patch) are licensed under
+GPL-3.0-or-later, like mc itself (see [LICENSE](LICENSE)). The binary statically includes
+libraries under their own licenses: slang (GPL-2.0+), glib and libintl (LGPL-2.1+),
+pcre2 (BSD), libffi (MIT). Their texts are in the archive under
+`share/doc/mc-macos/licenses/`. This repository with `build.sh` lets you rebuild mc with
+modified library versions, as the LGPL requires.
 
-Проект не связан с авторами Midnight Commander. Ошибки этой сборки присылайте сюда, в
-[Issues](https://github.com/spiryazev/mc-macos/issues), а ошибки самого mc —
-[в его трекер](https://github.com/MidnightCommander/mc/issues).
+This project is not affiliated with the Midnight Commander authors. Report bugs in this build
+here, in [Issues](https://github.com/spiryazev/mc-macos/issues), and bugs in mc itself
+[to its tracker](https://github.com/MidnightCommander/mc/issues).
