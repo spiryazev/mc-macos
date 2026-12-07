@@ -91,7 +91,8 @@ The other architecture is cross-compiled, so Rosetta is not needed. Per-step log
 Not to build mc: `./build.sh --prefix … --no-patch` builds it without a single change.
 The hard part is the dependencies (glib, slang), which macOS lacks without Homebrew.
 
-For the relocatable archive a small patch is applied:
+Two small patches are applied for the archive.
+
 [patches/mc-4.8.33-relocatable.patch](patches/mc-4.8.33-relocatable.patch). Stock mc remembers
 its install folder at build time and looks for its files (settings, translations, archive
 scripts) only there. With the patch it computes that folder at startup from the location of
@@ -99,11 +100,15 @@ its binary (`bin/..`), so the archive can be installed anywhere on any Mac. The 
 the six places where mc gets these paths and adds a `mc_reloc_path()` function. Built without
 the `MC_RELOC_PREFIX` macro, mc behaves exactly like the original.
 
+[patches/mc-4.8.33-sftp-default-keys.patch](patches/mc-4.8.33-sftp-default-keys.patch) makes SFTP
+try the standard keys `~/.ssh/id_ed25519`, `id_ecdsa`, `id_rsa` when neither ssh-agent nor
+`IdentityFile` provided a key, as OpenSSH does (see [SFTP](#sftp)).
+
 ### Updating versions
 
 Change the version, URL and `SHA256` in [versions.sh](versions.sh). Compute the checksum with
-`shasum -a 256 <archive>`. For a new mc version, check that the patch still applies
-(`patch -p1 --dry-run`) and rename it for the new version.
+`shasum -a 256 <archive>`. For a new mc version, check that the patches still apply
+(`patch -p1 --dry-run`) and rename them for the new version.
 
 ## What's included
 
@@ -116,10 +121,18 @@ Not included: X11. The mouse works in xterm mode, which is enough for Terminal.a
 ### SFTP
 
 In mc, type `cd sftp://user@host` (or `sftp://user@host:port/path`) on the command line, or
-use the **Left/Right → SFTP link...** menu. mc reads `~/.ssh/config` (`Host`, `HostName`, `User`,
-`Port`, `IdentityFile`) and `~/.ssh/known_hosts`, uses keys from ssh-agent (including ed25519),
-and asks for a password if needed. On first connect it offers to add the host key to
-`known_hosts`.
+use the **Left/Right → SFTP link...** menu and enter `user@host`. mc reads `~/.ssh/config`
+(`Host`, `HostName`, `User`, `Port`, `IdentityFile`) and `~/.ssh/known_hosts` and logs in like
+`ssh` does, trying in order:
+
+1. keys from ssh-agent;
+2. the key from `IdentityFile` in `~/.ssh/config`;
+3. the standard keys `~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa`, `~/.ssh/id_rsa` (added by this
+   build's patch; stock mc 4.8.33 skips them and asks for a password). A key the server doesn't
+   know is skipped silently; for an encrypted key mc asks for its passphrase;
+4. the account password.
+
+On first connect mc offers to add the host key to `known_hosts`.
 
 ## Tips
 

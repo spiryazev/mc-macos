@@ -8,7 +8,8 @@
 # Режимы:
 #   ./build.sh
 #       Переносимый пакет dist/mc-<версия>-macos-<арх>.tar.gz с установщиком.
-#       Распаковывается и ставится в любую папку (накладывается patches/*-relocatable.patch).
+#       Распаковывается и ставится в любую папку. На исходники mc накладываются патчи из
+#       patches/: переносимость (relocatable) и вход по SFTP стандартными ключами ~/.ssh.
 #
 #   ./build.sh --prefix ~/.local/opt/mc [--no-patch]
 #       Сразу установить mc в указанную папку, как обычный «configure && make install».
@@ -312,8 +313,11 @@ build_mc() {
     cd "$d"
     local cppflags="-I$DEPS/include" prefix
     if [ "$APPLY_PATCH" = 1 ]; then
-        echo "  накладываю patches/mc-$MC_VERSION-relocatable.patch"
-        run mc-patch patch -p1 -i "$ROOT/patches/mc-$MC_VERSION-relocatable.patch"
+        local p
+        for p in "$ROOT"/patches/mc-"$MC_VERSION"-*.patch; do
+            echo "  накладываю patches/$(basename "$p")"
+            run mc-patch patch -p1 -i "$p"
+        done
     fi
     if [ -n "$PREFIX" ]; then
         prefix="$PREFIX"

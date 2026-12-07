@@ -1,0 +1,121 @@
+SFTP: пробовать стандартные ключи ~/.ssh, как это делает OpenSSH
+
+mc 4.8.33 входит по SFTP через ssh-agent, по ключу из IdentityFile в
+~/.ssh/config или по паролю. Стандартные ключи ~/.ssh/id_ed25519,
+~/.ssh/id_ecdsa и ~/.ssh/id_rsa он сам не пробует, поэтому без агента и
+без IdentityFile сразу спрашивает пароль, хотя ssh в той же ситуации
+вошёл бы по ключу.
+
+Патч добавляет шаг между IdentityFile и паролем: если IdentityFile не
+задан, mc пробует стандартные ключи по очереди. Ключ, который сервер не
+знает, пропускается молча. Пароль от ключа спрашивается, только если
+сервер ключ принял, но ключ зашифрован (или его нельзя прочитать без
+пароля). Отмена ввода пароля переходит к следующему ключу. Файл .pub не
+обязателен: libssh2 сама получает открытый ключ из закрытого.
+
+--- a/src/vfs/sftpfs/connection.c
++++ b/src/vfs/sftpfs/connection.c
+@@ -747,7 +747,95 @@
+ }
+ 
+ /* --------------------------------------------------------------------------------------------- */
++/**
++ * Try one key file from ~/.ssh in the same way as OpenSSH does for its default identities.
++ * The passphrase is asked only if the server accepts the public key or the key file can't be
++ * read without it; a key unknown to the server is skipped silently.
++ *
++ * @param super   connection data
++ * @param privkey path to the private key file
++ * @return TRUE if authentication succeeded, FALSE otherwise
++ */
++
++static gboolean
++sftpfs_open_connection_default_key (struct vfs_s_super *super, const char *privkey)
++{
++    sftpfs_super_t *sftpfs_super = SFTP_SUPER (super);
++    char *pubkey, *p, *passwd;
++    gboolean ret_value = FALSE;
++    int rc;
++
++    if (!g_file_test (privkey, G_FILE_TEST_IS_REGULAR))
++        return FALSE;
++
++    /* Without .pub libssh2 derives the public key from the private one */
++    pubkey = g_strconcat (privkey, ".pub", (char *) NULL);
++    if (!g_file_test (pubkey, G_FILE_TEST_IS_REGULAR))
++        MC_PTR_FREE (pubkey);
+ 
++    rc = libssh2_userauth_publickey_fromfile (sftpfs_super->session, super->path_element->user,
++                                              pubkey, privkey, NULL);
++    if (rc == 0)
++        ret_value = TRUE;
++    else if (rc == LIBSSH2_ERROR_FILE || rc == LIBSSH2_ERROR_PUBLICKEY_UNVERIFIED)
++    {
++        /* the key is encrypted: ask for the passphrase */
++        p = g_strdup_printf (_("sftp: Enter passphrase for %s "), privkey);
++        passwd = vfs_get_password (p);
++        g_free (p);
++
++        if (passwd != NULL)
++        {
++            ret_value = (libssh2_userauth_publickey_fromfile (sftpfs_super->session,
++                                                              super->path_element->user, pubkey,
++                                                              privkey, passwd) == 0);
++            g_free (passwd);
++        }
++    }
++
++    g_free (pubkey);
++    return ret_value;
++}
++
++/* --------------------------------------------------------------------------------------------- */
++/**
++ * Open connection to host using default SSH keys (~/.ssh/id_ed25519, id_ecdsa, id_rsa) if
++ * neither ssh-agent nor IdentityFile from ~/.ssh/config were used.
++ *
++ * @param super   connection data
++ * @param mcerror pointer to the error handler
++ * @return TRUE if connection was successfully opened, FALSE otherwise
++ */
++
++static gboolean
++sftpfs_open_connection_default_keys (struct vfs_s_super *super, GError **mcerror)
++{
++    static const char *const names[] = { "id_ed25519", "id_ecdsa", "id_rsa", NULL };
++    sftpfs_super_t *sftpfs_super = SFTP_SUPER (super);
++    size_t i;
++
++    mc_return_val_if_error (mcerror, FALSE);
++
++    if ((sftpfs_super->auth_type & PUBKEY) == 0 || sftpfs_super->privkey != NULL)
++        return FALSE;
++
++    for (i = 0; names[i] != NULL; i++)
++    {
++        char *privkey;
++        gboolean ok;
++
++        privkey = g_build_filename (mc_config_get_home_dir (), ".ssh", names[i], (char *) NULL);
++        ok = sftpfs_open_connection_default_key (super, privkey);
++        g_free (privkey);
++        if (ok)
++            return TRUE;
++    }
++
++    return FALSE;
++}
++
++/* --------------------------------------------------------------------------------------------- */
++
+ /**
+  * Keyboard-interactive password helper for opening connection to host by
+  * sftpfs_open_connection_ssh_password
+@@ -942,6 +1030,7 @@
+ 
+     if (!sftpfs_open_connection_ssh_agent (super, mcerror)
+         && !sftpfs_open_connection_ssh_key (super, mcerror)
++        && !sftpfs_open_connection_default_keys (super, mcerror)
+         && !sftpfs_open_connection_ssh_password (super, mcerror))
+         return (-1);
+ 
