@@ -1,5 +1,11 @@
 [English](README.md) | [Русский](README.ru.md) | **Кыргызча**
 
+> ⚠️ Бул котормо автоматтык түрдө жасалган, анда каталар болушу мүмкүн. Так маалымат үчүн
+> [англисче](README.md) же [орусча](README.ru.md) версиясын караңыз. Котормону оңдоп берсеңиз,
+> [Issues](https://github.com/spiryazev/mc-macos/issues) аркылуу жазыңыз.
+>
+> *Этот перевод сделан автоматически и может содержать ошибки.*
+
 # Homebrew'суз macOS үчүн Midnight Commander
 
 [Midnight Commander](https://midnight-commander.org) (mc) программасынын расмий баштапкы
