@@ -143,7 +143,7 @@ run() {
     local name="$1"; shift
     local log="$LOGS/$name.log"
     if ! "$@" >>"$log" 2>&1; then
-        echo "Ошибка на шаге «$name». Последние строки $log:" >&2
+        echo "Ошибка на шаге «${name}». Последние строки $log:" >&2
         tail -40 "$log" >&2
         exit 1
     fi
@@ -205,6 +205,9 @@ download_all() {
 
 setup_python() {
     step "Ставлю meson $MESON_VERSION и ninja $NINJA_VERSION во временное окружение"
+    # Каталог логов архитектуры ещё не задан: лог этого шага кладём в build/logs.
+    local LOGS="$BUILD/logs"
+    mkdir -p "$LOGS"
     if [ ! -x "$VENV/bin/meson" ] || [ "$("$VENV/bin/meson" --version)" != "$MESON_VERSION" ]; then
         rm -rf "$VENV"
         run python-venv python3 -m venv "$VENV"
@@ -359,7 +362,7 @@ check_binary() {
     local bin="$1" want="$2" got
     step "Проверяю бинарник"
     got="$(lipo -archs "$bin")"
-    [ "$got" = "$want" ] || { echo "Архитектуры бинарника: «$got», ожидались «$want»" >&2; exit 1; }
+    [ "$got" = "$want" ] || { echo "Архитектуры бинарника: «${got}», ожидались «${want}»" >&2; exit 1; }
     # Кроме системных библиотек macOS бинарник ни от чего зависеть не должен.
     # Строки без отступа — заголовки (у универсального файла по одному на архитектуру).
     if otool -L "$bin" | grep -E '^[[:space:]]' | grep -vE '^[[:space:]]+(/usr/lib/|/System/Library/)'; then
