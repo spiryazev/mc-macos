@@ -8,7 +8,7 @@ Homebrew, MacPorts и права администратора не нужны. �
 и на Apple Silicon, и на Intel.
 
 **Скачать:** [последний релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
-[mc 4.8.33 (v4.8.33-2)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-2)
+[mc 4.8.33 (v4.8.33-3)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-3)
 
 ## Установка готовой сборки
 
@@ -27,7 +27,7 @@ Homebrew, MacPorts и права администратора не нужны. �
 2. В терминале (`curl` скачивает тот же архив без браузера):
 
    ```bash
-   curl -LO https://github.com/spiryazev/mc-macos/releases/download/v4.8.33-2/mc-4.8.33-macos-universal.tar.gz
+   curl -LO https://github.com/spiryazev/mc-macos/releases/latest/download/mc-4.8.33-macos-universal.tar.gz
    tar xzf mc-4.8.33-macos-universal.tar.gz
    cd mc-4.8.33-macos-universal
    ./install.sh

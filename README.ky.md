@@ -15,7 +15,7 @@
 Silicon'до да, Intel'де да.
 
 **Жүктөп алуу:** [акыркы релиз](https://github.com/spiryazev/mc-macos/releases/latest) ·
-[mc 4.8.33 (v4.8.33-2)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-2)
+[mc 4.8.33 (v4.8.33-3)](https://github.com/spiryazev/mc-macos/releases/tag/v4.8.33-3)
 
 ## Даяр версияны орнотуу
 
@@ -34,7 +34,7 @@ Silicon'до да, Intel'де да.
 2. Терминалда (`curl` ошол эле архивди браузерсиз жүктөйт):
 
    ```bash
-   curl -LO https://github.com/spiryazev/mc-macos/releases/download/v4.8.33-2/mc-4.8.33-macos-universal.tar.gz
+   curl -LO https://github.com/spiryazev/mc-macos/releases/latest/download/mc-4.8.33-macos-universal.tar.gz
    tar xzf mc-4.8.33-macos-universal.tar.gz
    cd mc-4.8.33-macos-universal
    ./install.sh
