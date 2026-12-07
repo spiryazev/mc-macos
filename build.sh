@@ -201,6 +201,8 @@ download_all() {
     fetch "$SLANG_URL" "$SLANG_SHA256"
     fetch "$GLIB_URL" "$GLIB_SHA256"
     fetch "$GETTEXT_URL" "$GETTEXT_SHA256"
+    fetch "$OPENSSL_URL" "$OPENSSL_SHA256"
+    fetch "$LIBSSH2_URL" "$LIBSSH2_SHA256"
     fetch "$MC_URL" "$MC_SHA256"
 }
 
@@ -276,6 +278,34 @@ build_gettext() {
     run gettext make install
 }
 
+build_openssl() {
+    step "OpenSSL $OPENSSL_VERSION (криптография для SFTP)"
+    local d; d="$(unpack "$OPENSSL_URL")"
+    cd "$d"
+    # Архитектуру задаёт цель darwin64-<arch>-cc (сама добавляет -arch), поэтому CC и
+    # флаги цели убираем. Нужны только libcrypto и libssl: build_libs и install_dev
+    # не собирают программу openssl, тесты и документацию.
+    run openssl env -u CC -u CFLAGS -u LDFLAGS perl ./Configure "darwin64-$ARCH-cc" \
+        --prefix="$DEPS" --libdir=lib no-shared no-module no-tests no-docs
+    run openssl make -j"$JOBS" build_libs
+    run openssl make install_dev
+}
+
+build_libssh2() {
+    step "libssh2 $LIBSSH2_VERSION (SFTP)"
+    local d; d="$(unpack "$LIBSSH2_URL")"
+    cd "$d"
+    # Без zlib: сжатие SSH для SFTP не нужно, а zlib.pc на macOS нет, и pkg-config не
+    # нашёл бы libssh2.
+    # shellcheck disable=SC2086
+    run libssh2 ./configure $HOST_ARGS --prefix="$DEPS" --disable-shared --enable-static \
+        --with-crypto=openssl --with-libssl-prefix="$DEPS" --without-libz --disable-examples-build \
+        --disable-docker-tests --disable-sshd-tests
+    run libssh2 make -j"$JOBS" -C src
+    run libssh2 make -C src install
+    run libssh2 make install-pkgconfigDATA install-includeHEADERS
+}
+
 build_mc() {
     step "Midnight Commander $MC_VERSION"
     local d; d="$(unpack "$MC_URL")"
@@ -294,12 +324,13 @@ build_mc() {
     # LIBS: заглушка g_libintl_* для glib, а iconv и CoreFoundation нужны статической libintl.
     # shellcheck disable=SC2086
     run mc ./configure $HOST_ARGS --prefix="$prefix" \
-        --with-screen=slang --enable-vfs --disable-vfs-sftp \
+        --with-screen=slang --enable-vfs --enable-vfs-sftp \
         --without-x --without-gpm-mouse --disable-shared --enable-static \
         --with-libintl-prefix="$DEPS" \
         CPPFLAGS="$cppflags" LDFLAGS="-arch $ARCH -L$DEPS/lib" \
         LIBS="-lgproxyintl -liconv -framework CoreFoundation" \
         CFLAGS="-O2" PKG_CONFIG="$TOOLS/bin/pkgconf --static"
+    grep -q '^#define ENABLE_VFS_SFTP 1' config.h || { echo "SFTP не включился в mc (см. $LOGS/mc.log)" >&2; exit 1; }
     grep -q '^USE_NLS = yes' Makefile || echo "  внимание: переводы (NLS) не включились, mc будет на английском"
     run mc make -j"$JOBS"
     if [ -n "$PREFIX" ]; then
@@ -322,13 +353,16 @@ copy_licenses() {
     cp "$SRC/glib-$GLIB_VERSION/COPYING" "$out/glib-COPYING"
     cp "$SRC/gettext-$GETTEXT_VERSION/gettext-runtime/intl/COPYING.LIB" "$out/libintl-COPYING.LIB" 2>/dev/null ||
         cp "$SRC/gettext-$GETTEXT_VERSION/COPYING" "$out/gettext-COPYING"
+    cp "$SRC/openssl-$OPENSSL_VERSION/LICENSE.txt" "$out/openssl-LICENSE.txt"
+    cp "$SRC/libssh2-$LIBSSH2_VERSION/COPYING" "$out/libssh2-COPYING"
     for f in "$SRC/glib-$GLIB_VERSION"/subprojects/pcre2-*/LICENCE* "$SRC/glib-$GLIB_VERSION"/subprojects/libffi*/LICENSE*; do
         [ -f "$f" ] && cp "$f" "$out/$(basename "$(dirname "$f")" | sed 's/-[0-9].*//')-$(basename "$f")"
     done
     cat > "$out/README.txt" <<EOF
 mc собран статически с этими библиотеками; их лицензии лежат рядом:
   mc $MC_VERSION (GPL-3.0+), slang $SLANG_VERSION (GPL-2.0+), glib $GLIB_VERSION (LGPL-2.1+),
-  libintl из gettext $GETTEXT_VERSION (LGPL-2.1+), pcre2 (BSD), libffi (MIT).
+  libintl из gettext $GETTEXT_VERSION (LGPL-2.1+), pcre2 (BSD), libffi (MIT),
+  libssh2 $LIBSSH2_VERSION (BSD-3-Clause), OpenSSL $OPENSSL_VERSION (Apache-2.0).
 Исходники и скрипт сборки, позволяющий пересобрать mc с изменёнными библиотеками,
 опубликованы вместе с этим пакетом (build.sh, versions.sh, patches/).
 EOF
@@ -399,6 +433,8 @@ build_one() {
     build_slang
     build_glib
     build_gettext
+    build_openssl
+    build_libssh2
     build_mc
 }
 

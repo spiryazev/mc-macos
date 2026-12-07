@@ -46,6 +46,7 @@ jobs:
             export HOME="$tmp/home"; mkdir -p "$HOME"
             "$tmp"/mc-*-macos-$arch/install.sh "$HOME/opt/mc"
             TERM=xterm "$HOME/.local/bin/mc" --version | head -1
+            TERM=xterm "$HOME/.local/bin/mc" --version | grep -q sftpfs   # SFTP включён
             TERM=xterm "$HOME/.local/bin/mc" --datadir-info | grep -q "$HOME/opt/mc/share/mc/"
             # «! grep» в цикле не остановил бы set -e, поэтому явная проверка.
             if grep -rlI '__mc_reloc_prefix__' "$HOME/opt/mc"; then exit 1; fi

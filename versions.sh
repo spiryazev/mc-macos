@@ -19,6 +19,17 @@ GETTEXT_VERSION=1.0
 GETTEXT_URL="https://ftp.gnu.org/gnu/gettext/gettext-${GETTEXT_VERSION}.tar.xz"
 GETTEXT_SHA256=71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7
 
+# Для SFTP: libssh2 и криптография для неё из OpenSSL (ветка 3.5 — LTS, поддержка до 2030).
+# Сумма OpenSSL сверена с официальным .sha256 на openssl.org; libssh2 с libssh2.org и с
+# GitHub-релиза проекта совпадает байт в байт.
+OPENSSL_VERSION=3.5.10
+OPENSSL_URL="https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
+OPENSSL_SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+
+LIBSSH2_VERSION=1.11.1
+LIBSSH2_URL="https://libssh2.org/download/libssh2-${LIBSSH2_VERSION}.tar.xz"
+LIBSSH2_SHA256=9954cb54c4f548198a7cbebad248bdc87dd64bd26185708a294b2b50771e3769
+
 PKGCONF_VERSION=3.0.11
 PKGCONF_URL="https://distfiles.ariadne.space/pkgconf/pkgconf-${PKGCONF_VERSION}.tar.xz"
 PKGCONF_SHA256=d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4

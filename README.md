@@ -78,7 +78,8 @@ The minimum macOS version is set by `MACOSX_DEPLOYMENT_TARGET` (default `13.0`).
 2. Installs meson and ninja into a temporary Python environment inside `build/`. Nothing is
    installed system-wide.
 3. Builds statically: **slang** (terminal screen), **glib** (with pcre2 and libffi, pulled in by
-   meson), **libintl** from gettext (interface translations) and **pkgconf** (build time only).
+   meson), **libintl** from gettext (interface translations), **libssh2** with **OpenSSL**
+   (SFTP) and **pkgconf** (build time only).
 4. Builds **mc**, checks that the binary links only to system libraries and is signed, and
    packages it together with the installer and licenses.
 
@@ -107,11 +108,18 @@ Change the version, URL and `SHA256` in [versions.sh](versions.sh). Compute the 
 ## What's included
 
 About 50 interface translations, the built-in shell (Ctrl+O), editor, viewer, file
-comparison, browsing archives (tar, cpio and others via extfs), FTP, access to other machines
-via `sh://`.
+comparison, browsing archives (tar, cpio and others via extfs), FTP, **SFTP**, access to other
+machines via `sh://`.
 
-Not included: SFTP (needs libssh2) and X11. The mouse works in xterm mode, which is enough for
-Terminal.app and iTerm2.
+Not included: X11. The mouse works in xterm mode, which is enough for Terminal.app and iTerm2.
+
+### SFTP
+
+In mc, type `cd sftp://user@host` (or `sftp://user@host:port/path`) on the command line, or
+use the **Left/Right → SFTP link...** menu. mc reads `~/.ssh/config` (`Host`, `HostName`, `User`,
+`Port`, `IdentityFile`) and `~/.ssh/known_hosts`, uses keys from ssh-agent (including ed25519),
+and asks for a password if needed. On first connect it offers to add the host key to
+`known_hosts`.
 
 ## Tips
 
@@ -125,7 +133,7 @@ Terminal.app and iTerm2.
 The scripts in this repository (`build.sh`, `packaging/`, the patch) are licensed under
 GPL-3.0-or-later, like mc itself (see [LICENSE](LICENSE)). The binary statically includes
 libraries under their own licenses: slang (GPL-2.0+), glib and libintl (LGPL-2.1+),
-pcre2 (BSD), libffi (MIT). Their texts are in the archive under
+pcre2 (BSD), libffi (MIT), libssh2 (BSD-3-Clause), OpenSSL (Apache-2.0). Their texts are in the archive under
 `share/doc/mc-macos/licenses/`. This repository with `build.sh` lets you rebuild mc with
 modified library versions, as the LGPL requires.
 
